@@ -1,0 +1,26 @@
+{{define "body"}}
+<header class="container">
+  <nav>
+    <ul>
+      <li><strong><a href="/" class="contrast">GoDrive</a></strong></li>
+      <li><a href="/" hx-get="/partials/nodes" hx-target="#drive-content" hx-push-url="/">My Drive</a></li>
+      <li><a href="/shared" hx-get="/partials/nodes?view=shared" hx-target="#drive-content" hx-push-url="/shared">Shared with me</a></li>
+    </ul>
+    <ul>
+      <li><small>{{.UserEmail}}</small></li>
+      <li>
+        <form method="post" action="/logout" style="margin: 0;">
+          <button type="submit" class="outline secondary" style="padding: 0.35rem 0.75rem; margin: 0;">Logout</button>
+        </form>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<main class="container">
+  <div id="drive-content">
+    {{template "drive_content" .}}
+  </div>
+  <div id="modal-container"></div>
+</main>
+{{end}}

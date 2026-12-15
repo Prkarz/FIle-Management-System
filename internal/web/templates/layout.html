@@ -1,0 +1,60 @@
+{{define "layout"}}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoDrive</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script>
+  <style>
+    .toolbar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .toolbar-grid form {
+      margin-bottom: 0;
+    }
+    .actions-cell {
+      white-space: nowrap;
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+    .actions-cell a,
+    .actions-cell button {
+      padding: 0.25rem 0.6rem;
+      font-size: 0.85rem;
+      margin: 0;
+    }
+    .flash-error {
+      border-left: 4px solid var(--pico-del-color);
+      padding: 0.6rem 1rem;
+      margin-bottom: 1rem;
+    }
+    .flash-notice {
+      border-left: 4px solid var(--pico-ins-color);
+      padding: 0.6rem 1rem;
+      margin-bottom: 1rem;
+    }
+    .inline-form {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .inline-form input {
+      margin-bottom: 0;
+    }
+    .inline-form button {
+      width: auto;
+      margin-bottom: 0;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  {{template "body" .}}
+</body>
+</html>
+{{end}}

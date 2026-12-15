@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gdrive
+  namespace: gdrive
+  labels:
+    app: gdrive
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: gdrive
+  template:
+    metadata:
+      labels:
+        app: gdrive
+    spec:
+      # Uncomment if ghcr.io/prkarz/file-management-system is private:
+      # imagePullSecrets:
+      #   - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      containers:
+        - name: gdrive
+          image: ghcr.io/prkarz/file-management-system:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: ADDR
+              value: ":8080"
+            - name: STORAGE_DIR
+              value: "/data/blobs"
+            - name: SECURE_COOKIE
+              value: "true"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: gdrive-secrets
+                  key: DATABASE_URL
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: gdrive-secrets
+                  key: JWT_SECRET
+          volumeMounts:
+            - name: blobs
+              mountPath: /data/blobs
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+      volumes:
+        - name: blobs
+          persistentVolumeClaim:
+            claimName: gdrive-blobs

@@ -1,0 +1,34 @@
+{{define "body"}}
+<main class="container" style="max-width: 480px; margin-top: 4rem;">
+  <article>
+    <header>
+      <h2 style="margin-bottom: 0.25rem;">GoDrive</h2>
+      <small>{{if eq .Mode "register"}}Create your account{{else}}Sign in to your Drive{{end}}</small>
+    </header>
+
+    {{if .Error}}
+    <p class="flash-error" role="alert">{{.Error}}</p>
+    {{end}}
+
+    <form method="post" action="/{{.Mode}}">
+      <label>
+        Email
+        <input type="email" name="email" value="{{.Email}}" required autocomplete="email" placeholder="you@example.com">
+      </label>
+      <label>
+        Password
+        <input type="password" name="password" required minlength="8" autocomplete="{{if eq .Mode "register"}}new-password{{else}}current-password{{end}}">
+      </label>
+      <button type="submit">{{if eq .Mode "register"}}Create Account{{else}}Sign In{{end}}</button>
+    </form>
+
+    <footer>
+      {{if eq .Mode "register"}}
+        Already have an account? <a href="/login">Sign in</a>
+      {{else}}
+        Need an account? <a href="/register">Register</a>
+      {{end}}
+    </footer>
+  </article>
+</main>
+{{end}}

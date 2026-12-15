@@ -1,0 +1,34 @@
+{{define "new_file_modal"}}
+<dialog open>
+  <article style="min-width: min(92vw, 520px);">
+    <header>
+      <button aria-label="Close" rel="prev" onclick="document.getElementById('modal-container').innerHTML=''"></button>
+      <p><strong>Add New File</strong></p>
+    </header>
+
+    {{if .Error}}
+    <p class="flash-error" role="alert">{{.Error}}</p>
+    {{end}}
+
+    <form hx-post="/files/create"
+          hx-target="#drive-content"
+          hx-swap="innerHTML"
+          hx-on::after-request="if(event.detail.successful) document.getElementById('modal-container').innerHTML=''">
+      <input type="hidden" name="parent_id" value="{{.ParentID}}">
+      <label>
+        File name
+        <input type="text" name="name" value="{{.Name}}" placeholder="notes.txt" required aria-label="File name">
+      </label>
+      <label>
+        Content (optional)
+        <textarea name="content" rows="6" placeholder="Write file contents here...">{{.Content}}</textarea>
+      </label>
+      <button type="submit">Add File</button>
+    </form>
+
+    <footer>
+      <button type="button" class="secondary" onclick="document.getElementById('modal-container').innerHTML=''">Cancel</button>
+    </footer>
+  </article>
+</dialog>
+{{end}}

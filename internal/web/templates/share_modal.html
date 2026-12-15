@@ -1,0 +1,63 @@
+{{define "share_modal"}}
+<dialog open>
+  <article style="min-width: min(92vw, 520px);">
+    <header>
+      <button aria-label="Close" rel="prev" onclick="document.getElementById('modal-container').innerHTML=''"></button>
+      <p><strong>Share "{{.Node.Name}}"</strong></p>
+    </header>
+
+    {{if .Error}}
+    <p class="flash-error" role="alert">{{.Error}}</p>
+    {{end}}
+
+    <form hx-post="/nodes/{{.Node.ID}}/shares"
+          hx-target="#modal-container"
+          hx-swap="innerHTML">
+      <div class="grid">
+        <input type="email" name="email" placeholder="User email" required aria-label="User email">
+        <select name="permission" aria-label="Permission">
+          <option value="read">Read only</option>
+          <option value="write">Can edit</option>
+        </select>
+      </div>
+      <button type="submit">Share</button>
+    </form>
+
+    {{if .Shares}}
+    <table>
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Access</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Shares}}
+        <tr>
+          <td>{{.SharedWithEmail}}</td>
+          <td>{{.Permission}}</td>
+          <td style="text-align: right;">
+            <button type="button"
+                    class="outline contrast"
+                    style="padding: 0.2rem 0.5rem; margin: 0;"
+                    hx-delete="/nodes/{{$.Node.ID}}/shares/{{.SharedWithID}}"
+                    hx-target="#modal-container"
+                    hx-swap="innerHTML">
+              Revoke
+            </button>
+          </td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+    {{else}}
+    <p><small>Not shared with anyone yet.</small></p>
+    {{end}}
+
+    <footer>
+      <button type="button" class="secondary" onclick="document.getElementById('modal-container').innerHTML=''">Close</button>
+    </footer>
+  </article>
+</dialog>
+{{end}}

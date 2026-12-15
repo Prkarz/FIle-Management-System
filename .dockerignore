@@ -1,0 +1,7 @@
+.git
+.github
+bin
+data
+k8s
+*.exe
+*.md

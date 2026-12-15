@@ -1,0 +1,145 @@
+{{define "drive_content"}}
+{{if .Error}}
+<p class="flash-error" role="alert">{{.Error}}</p>
+{{end}}
+{{if .Notice}}
+<p class="flash-notice">{{.Notice}}</p>
+{{end}}
+
+<nav aria-label="breadcrumb">
+  <ul>
+    {{if or (eq .View "shared") .InSharedTree}}
+      <li><a href="/shared" hx-get="/partials/nodes?view=shared" hx-target="#drive-content" hx-push-url="/shared">Shared with me</a></li>
+    {{else}}
+      <li><a href="/" hx-get="/partials/nodes" hx-target="#drive-content" hx-push-url="/">My Drive</a></li>
+    {{end}}
+    {{range .Breadcrumbs}}
+      <li><a href="/folders/{{.ID}}" hx-get="/partials/nodes?parent_id={{.ID}}" hx-target="#drive-content" hx-push-url="/folders/{{.ID}}">{{.Name}}</a></li>
+    {{end}}
+  </ul>
+</nav>
+
+{{if .CanWrite}}
+<section class="toolbar-grid">
+  <article>
+    <form class="inline-form"
+          hx-post="/folders"
+          hx-target="#drive-content"
+          hx-swap="innerHTML"
+          hx-on::after-request="if(event.detail.successful) this.reset()">
+      <input type="hidden" name="parent_id" value="{{.CurrentFolderID}}">
+      <input type="text" name="name" placeholder="New folder name" required aria-label="New folder name">
+      <button type="submit">New Folder</button>
+    </form>
+  </article>
+
+  <article>
+    <div class="inline-form" style="justify-content: space-between;">
+      <form class="inline-form" style="flex: 1;"
+            hx-post="/files?parent_id={{.CurrentFolderID}}"
+            hx-encoding="multipart/form-data"
+            hx-target="#drive-content"
+            hx-swap="innerHTML"
+            hx-disabled-elt="find button"
+            hx-on::after-request="if(event.detail.successful) this.reset()">
+        <input type="hidden" name="parent_id" value="{{.CurrentFolderID}}">
+        <input type="file" name="file" multiple required aria-label="Upload file">
+        <button type="submit">Upload</button>
+      </form>
+      <button type="button"
+              class="secondary"
+              hx-get="/files/new?parent_id={{.CurrentFolderID}}"
+              hx-target="#modal-container"
+              hx-swap="innerHTML">
+        + New File
+      </button>
+    </div>
+  </article>
+</section>
+{{end}}
+
+<figure>
+  <table class="striped">
+    <thead>
+      <tr>
+        <th scope="col">Name</th>
+        {{if eq .View "shared"}}<th scope="col">Owner</th>{{end}}
+        <th scope="col">Size</th>
+        <th scope="col">Modified</th>
+        <th scope="col">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{if not .Nodes}}
+      <tr>
+        <td colspan="{{if eq .View "shared"}}5{{else}}4{{end}}" style="text-align: center; opacity: 0.7;">
+          This folder is empty.
+        </td>
+      </tr>
+      {{else}}
+      {{range .Nodes}}
+      <tr>
+        <td>
+          {{if .IsFolder}}
+            &#128193;
+            <a href="/folders/{{.ID}}"
+               hx-get="/partials/nodes?parent_id={{.ID}}"
+               hx-target="#drive-content"
+               hx-push-url="/folders/{{.ID}}">
+              <strong>{{.Name}}</strong>
+            </a>
+          {{else}}
+            &#128196; {{.Name}}
+          {{end}}
+        </td>
+        {{if eq $.View "shared"}}
+        <td><small>{{.OwnerEmail}} ({{.Permission}})</small></td>
+        {{end}}
+        <td>{{if .IsFolder}}&mdash;{{else}}{{formatBytes .SizeBytes}}{{end}}</td>
+        <td><small>{{.UpdatedAt.Format "2006-01-02 15:04"}}</small></td>
+        <td>
+          <div class="actions-cell">
+            {{if not .IsFolder}}
+              <a href="/files/{{.ID}}/download" role="button" class="outline secondary">Download</a>
+            {{end}}
+            {{if canModify .Permission}}
+              <button type="button"
+                      class="outline"
+                      hx-post="/nodes/{{.ID}}/rename?view={{$.View}}&parent_id={{$.CurrentFolderID}}"
+                      hx-prompt="Rename '{{.Name}}' to:"
+                      hx-target="#drive-content"
+                      hx-swap="innerHTML">
+                Rename
+              </button>
+              <button type="button"
+                      class="outline contrast"
+                      {{if .IsFolder}}
+                        hx-delete="/nodes/{{.ID}}?view={{$.View}}&parent_id={{$.CurrentFolderID}}"
+                        hx-confirm="Delete folder '{{.Name}}' and all its contents?"
+                      {{else}}
+                        hx-delete="/files/{{.ID}}?view={{$.View}}&parent_id={{$.CurrentFolderID}}"
+                        hx-confirm="Delete file '{{.Name}}'?"
+                      {{end}}
+                      hx-target="#drive-content"
+                      hx-swap="innerHTML">
+                Delete
+              </button>
+            {{end}}
+            {{if isOwner .Permission}}
+              <button type="button"
+                      class="outline"
+                      hx-get="/nodes/{{.ID}}/shares"
+                      hx-target="#modal-container"
+                      hx-swap="innerHTML">
+                Share
+              </button>
+            {{end}}
+          </div>
+        </td>
+      </tr>
+      {{end}}
+      {{end}}
+    </tbody>
+  </table>
+</figure>
+{{end}}

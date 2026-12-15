@@ -1,0 +1,13 @@
+# Compiled binaries
+/bin/
+*.exe
+*.out
+*.test
+
+# Local blob data & env files
+/data/
+.env
+.env.*
+
+# Real Kubernetes secrets (keep secret.yaml.example tracked)
+/k8s/secret.yaml
