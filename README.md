@@ -31,7 +31,7 @@ go run ./cmd/server
    [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml) runs `go vet`, `go test -race`, and `go build`, then builds and pushes `ghcr.io/prkarz/file-management-system:latest` via `GITHUB_TOKEN`.
 2. **Update domain**:
    - Set your domain in `k8s/ingress.yaml` (replace `drive.example.com`).
-   - Because the repository/image is private, either make the GHCR package public or create a pull secret and uncomment `imagePullSecrets` in `k8s/deployment.yaml`:
+   - Because the repository/image is private, create the `ghcr-pull` pull secret referenced in `k8s/deployment.yaml`:
      ```bash
      kubectl -n gdrive create secret docker-registry ghcr-pull \
        --docker-server=ghcr.io \

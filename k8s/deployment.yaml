@@ -17,9 +17,8 @@ spec:
       labels:
         app: gdrive
     spec:
-      # Uncomment if ghcr.io/prkarz/file-management-system is private:
-      # imagePullSecrets:
-      #   - name: ghcr-pull
+      imagePullSecrets:
+        - name: ghcr-pull
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
