@@ -8,6 +8,7 @@
 /data/
 .env
 .env.*
+*.env
 
 # Real Kubernetes secrets (keep secret.yaml.example tracked)
 /k8s/secret.yaml

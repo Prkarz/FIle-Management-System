@@ -18,8 +18,7 @@ RUN apk add --no-cache ca-certificates tzdata \
 
 COPY --from=builder /out/gdrive /usr/local/bin/gdrive
 
-ENV ADDR=":8080" \
-    STORAGE_DIR="/data/blobs"
+ENV STORAGE_DIR="/data/blobs"
 
 EXPOSE 8080
 USER 10001:10001

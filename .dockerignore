@@ -5,3 +5,6 @@ data
 k8s
 *.exe
 *.md
+.env
+.env.*
+*.env

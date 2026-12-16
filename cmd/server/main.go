@@ -28,12 +28,23 @@ func main() {
 			addr = ":8080"
 		}
 	}
-	dsn := envOr("DATABASE_URL", "postgres://postgres:postgres@localhost:5432/gdrive?sslmode=disable")
+	isRender := os.Getenv("RENDER") != ""
+
+	dsn := os.Getenv("DATABASE_URL")
+	if dsn == "" {
+		if isRender {
+			log.Fatal("DATABASE_URL must be set when running on Render")
+		}
+		dsn = "postgres://postgres:postgres@localhost:5432/gdrive?sslmode=disable"
+	}
 	storageDir := envOr("STORAGE_DIR", "./data/blobs")
 	secureCookie := os.Getenv("SECURE_COOKIE") == "true"
 
 	jwtSecret := os.Getenv("JWT_SECRET")
 	if jwtSecret == "" {
+		if isRender {
+			log.Fatal("JWT_SECRET must be set when running on Render")
+		}
 		var buf [32]byte
 		if _, err := rand.Read(buf[:]); err != nil {
 			log.Fatalf("generate ephemeral jwt secret: %v", err)
@@ -77,7 +88,7 @@ func main() {
 	}
 
 	go func() {
-		log.Printf("GoDrive listening on http://localhost%s", addr)
+		log.Printf("GoDrive listening on %s", addr)
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatalf("http server error: %v", err)
 		}
